@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+  <meta name="theme-color" content="#090b10">
+  <title>Grimwake — The Hollow March</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <main class="game-shell">
+    <canvas id="game" width="960" height="600" aria-label="Grimwake action roguelike game"></canvas>
+    <div class="vignette"></div>
+    <header class="hud" id="hud" hidden>
+      <div class="brand-mark"><span class="sigil">✦</span><span>GRIMWAKE</span></div>
+      <div class="run-info"><span class="eyebrow">THE HOLLOW MARCH</span><strong id="stage-label">NIGHT 01 <i>·</i> WAVE 1/4</strong></div>
+      <div class="bars">
+        <div class="bar-row health-row"><span class="bar-icon">♥</span><div class="bar-track"><div class="bar-fill health-fill" id="health-fill"></div></div><span class="bar-value" id="health-value">100 / 100</span></div>
+        <div class="bar-row xp-row"><span class="bar-icon">✧</span><div class="bar-track"><div class="bar-fill xp-fill" id="xp-fill"></div></div><span class="bar-value" id="level-value">LVL 1</span></div>
+      </div>
+      <div class="coin-count"><span>✦</span><b id="kill-value">0</b><small>SOULS</small></div>
+      <button class="pause-btn" id="pause-btn" aria-label="Pause">Ⅱ</button>
+    </header>
+    <div id="boss-hud" class="boss-hud" hidden><div class="boss-name"><span>☠</span> THE GRAVE TITAN <em>ABYSSAL</em></div><div class="boss-track"><div id="boss-fill"></div></div></div>
+    <div id="wave-banner" class="wave-banner" hidden><span class="banner-kicker">THE HOLLOW MARCH</span><strong id="banner-title">WAVE I</strong><span id="banner-sub">The dead are listening</span></div>
+    <div id="overlay" class="overlay">
+      <section class="title-card screen" id="title-screen">
+        <div class="eyebrow title-eyebrow"><span></span> A SURVIVAL ROGUELITE <span></span></div>
+        <div class="title-sigil">✦</div>
+        <h1>GRIM<span>WAKE</span></h1>
+        <p class="subtitle">THE HOLLOW MARCH</p>
+        <p class="intro-copy">The veil is broken. The dead have found their way home.<br>Hold the line until dawn—or become one of them.</p>
+        <button class="primary-btn" id="start-btn"><span>ENTER THE MARCH</span><b>→</b></button>
+        <div class="title-foot"><span>WASD <i>MOVE</i></span><span>CLICK <i>STRIKE</i></span><span>SPACE <i>BURST</i></span></div>
+        <div class="version">v. 1.0 <span>·</span> NO MERCY IN THE DARK</div>
+      </section>
+      <section class="screen choice-screen" id="upgrade-screen" hidden>
+        <div class="eyebrow">A MOMENT BETWEEN HEARTBEATS</div><h2>THE NIGHT GROWS <span>STRONGER</span></h2>
+        <p class="choice-intro">Choose your boon. The march does not wait.</p>
+        <div class="upgrade-cards" id="upgrade-cards"></div>
+        <div class="choice-hint">PRESS <b>1</b>, <b>2</b> OR <b>3</b> TO CHOOSE</div>
+      </section>
+      <section class="screen pause-screen" id="pause-screen" hidden>
+        <div class="title-sigil small-sigil">Ⅱ</div><div class="eyebrow">THE DARK CAN WAIT</div><h2>PAUSED</h2>
+        <p>Your hunt will be here when you return.</p>
+        <button class="primary-btn" id="resume-btn"><span>RETURN TO THE MARCH</span><b>→</b></button>
+        <button class="text-btn" id="quit-btn">ABANDON THIS RUN</button>
+      </section>
+      <section class="screen gameover-screen" id="gameover-screen" hidden>
+        <div class="eyebrow">THE VEIL CLAIMS ANOTHER</div><h2 id="end-title">YOU HAVE FALLEN</h2>
+        <p id="end-copy">The dead will remember your name.</p>
+        <div class="run-stats"><div><strong id="stat-night">01</strong><span>NIGHT</span></div><div><strong id="stat-kills">0</strong><span>SOULS TAKEN</span></div><div><strong id="stat-level">1</strong><span>LEVEL</span></div></div>
+        <button class="primary-btn" id="retry-btn"><span>RISE ONCE MORE</span><b>↻</b></button>
+        <button class="text-btn" id="home-btn">RETURN TO TITLE</button>
+      </section>
+      <section class="screen help-screen" id="help-screen" hidden>
+        <button class="close-help" id="close-help">×</button><div class="eyebrow">SURVIVE THE HOLLOW MARCH</div><h2>HOW TO <span>PLAY</span></h2>
+        <div class="help-grid"><div><b>01 / MOVE</b><p>WASD or arrow keys. On mobile, drag the left stick.</p></div><div><b>02 / STRIKE</b><p>Click or tap to slash toward your cursor. Your blade also strikes nearby foes.</p></div><div><b>03 / SURVIVE</b><p>Gather lost souls to level up. Pick a boon between waves. Space unleashes a spectral dash.</p></div><div><b>04 / ENDURE</b><p>Clear three waves of horrors. Then face the Grave Titan. Every night grows deadlier.</p></div></div>
+      </section>
+    </div>
+    <button id="help-btn" class="help-btn" aria-label="How to play" hidden>?</button>
+    <div class="mobile-controls" id="mobile-controls" hidden><div class="stick-zone" id="stick-zone"><div class="stick-base"><div class="stick-knob" id="stick-knob"></div></div></div><button id="mobile-dash" class="mobile-dash">✦<small>DASH</small></button><button id="mobile-attack" class="mobile-attack">⚔<small>STRIKE</small></button></div>
+    <div class="toast" id="toast" hidden></div>
+  </main>
+  <script src="game.js"></script>
+</body>
+</html>
