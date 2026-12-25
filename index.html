@@ -30,36 +30,40 @@
 <div class="bottom"><div class="action-log"><div class="panel-title">Road record</div><p id="log1"><b>+42</b> Wind essence gathered</p><p id="log2">Ash Hound struck for <b>18</b></p><p id="log3">Gale ward endures</p></div><div class="skills"><button class="skill" data-key="1"><span>Gale Cut</span></button><button class="skill" data-key="2"><span>Raven Hex</span></button><button class="skill" data-key="3"><span>Starfall</span></button></div><div class="upgrades"><div class="panel-title">Forge</div><div class="upgrade-row"><span>Thornwake <b>+3</b></span><button data-cost="320">320 ◈</button></div><div class="upgrade-row"><span>Gale ward <b>+2</b></span><button data-cost="180">180 ◈</button></div></div></div>
 </div>
 <script>
-const canvas=document.getElementById('c'),ctx=canvas.getContext('2d');let W,H,run=0,paused=false,essence=1240,kills=28,distance=3.8,enemyHp=76;
+const canvas=document.getElementById('c'),ctx=canvas.getContext('2d');let W,H,run=0,paused=false;
+let save={essence:1240,kills:28,distance:3.8,level:12,xp:68,blade:0,ward:0};
+try{save={...save,...JSON.parse(localStorage.getItem('gale-save')||'{}')}}catch(e){}
+let {essence,kills,distance,level,xp,blade,ward}=save;
+let enemyNames=['Ash Hound','Grave Crow','Mire Wraith','Raven Knight'];let enemyIndex=0,enemyMax=100,enemyHp=76,enemyCooldown=0,slashUntil=0;
+const cooldowns=[8,12,18],cooldownLeft=[0,0,0],upgradeCosts=[320,180];
 function resize(){const r=canvas.getBoundingClientRect();canvas.width=r.width*devicePixelRatio;canvas.height=r.height*devicePixelRatio;ctx.setTransform(devicePixelRatio,0,0,devicePixelRatio,0,0);W=r.width;H=r.height} addEventListener('resize',resize);resize();
 const stars=Array.from({length:55},()=>({x:Math.random(),y:Math.random()*0.55,s:Math.random()*1.5+.3,a:Math.random()}));
-function draw(t){run+=paused?0:.012;if(!paused){distance+=.00035;essence+=.12;kills+=enemyHp<=0?1:0;if(enemyHp<=0) enemyHp=100;enemyHp-=.018}
+function persist(){localStorage.setItem('gale-save',JSON.stringify({essence,kills,distance,level,xp,blade,ward}))}
+setInterval(()=>{if(!paused)persist()},5000);
+function gainXP(amount){xp+=amount;if(xp>=100){xp-=100;level++;essence+=500;log('+500 Essence','Level reached • Vigor '+level)}document.querySelector('.xp i').style.width=xp+'%';document.getElementById('level').textContent='LV. '+level}
+function log(a,b){document.getElementById('log3').innerHTML=document.getElementById('log2').innerHTML;document.getElementById('log2').innerHTML='<b>'+a+'</b> '+b}
+function defeat(){kills++;essence+=35+level*2;gainXP(16+enemyIndex*3);enemyIndex=(enemyIndex+1)%enemyNames.length;enemyMax=100+enemyIndex*18+level*2;enemyHp=enemyMax;document.getElementById('enemyName').textContent=enemyNames[enemyIndex];document.getElementById('battleText').textContent=enemyNames[enemyIndex]+' rises on the road';log('+'+(35+level*2),'essence claimed')}
+function draw(t){run+=paused?0:.012;if(!paused){distance+=.00035*(1+ward*.05);essence+=.12*(1+blade*.08);enemyCooldown-=.016;cooldownLeft.forEach((v,i)=>cooldownLeft[i]=Math.max(0,v-.016));enemyHp-=.018*(1+blade*.12);if(enemyCooldown<=0){enemyCooldown=1.8;enemyHp-=1.2*(1+blade*.15)}if(enemyHp<=0)defeat()}
  ctx.clearRect(0,0,W,H);let sky=ctx.createLinearGradient(0,0,0,H);sky.addColorStop(0,'#101718');sky.addColorStop(.55,'#1a2926');sky.addColorStop(1,'#090c0b');ctx.fillStyle=sky;ctx.fillRect(0,0,W,H);
- // mist and stars
  stars.forEach(s=>{ctx.globalAlpha=.25+s.a*.35;ctx.fillStyle='#b9c6b7';ctx.fillRect(s.x*W,s.y*H,s.s,s.s)});ctx.globalAlpha=1;
  ctx.fillStyle='#090c0b';ctx.beginPath();ctx.moveTo(0,H*.66);for(let x=0;x<=W;x+=30){ctx.lineTo(x,H*.66-Math.sin(x*.008+run)*18-Math.abs(Math.sin(x*.021))*25)}ctx.lineTo(W,H);ctx.lineTo(0,H);ctx.fill();
- // distant ruins
  ctx.strokeStyle='#2b3733';ctx.lineWidth=2;for(let i=0;i<5;i++){let x=((i*W/4-run*18)%(W+180))-100;ctx.strokeRect(x,H*.48,45,110);ctx.beginPath();ctx.moveTo(x,H*.48);ctx.lineTo(x+22,H*.42);ctx.lineTo(x+45,H*.48);ctx.stroke();}
- // road
  ctx.beginPath();ctx.moveTo(W*.38,H*.64);ctx.lineTo(W*.62,H*.64);ctx.lineTo(W*.88,H);ctx.lineTo(W*.12,H);ctx.closePath();ctx.fillStyle='#242924';ctx.fill();ctx.strokeStyle='#465147';ctx.stroke();
- // trees
  ctx.fillStyle='#0a0d0c';for(let side=0;side<2;side++)for(let i=0;i<9;i++){let x=side?W*.7+i*W*.05+Math.sin(i)*20:W*.3-i*W*.05-Math.sin(i)*20,y=H*(.65+i*.035);ctx.beginPath();ctx.moveTo(x,y-90-i*3);ctx.lineTo(x-18-i*2,y+20);ctx.lineTo(x+18+i*2,y+20);ctx.fill();}
- // floating ash
  ctx.fillStyle='#aeb79f';for(let i=0;i<26;i++){let x=(i*137+(run*90)%W)%W,y=(i*71+run*50)%H*.7;ctx.globalAlpha=.15+(i%4)*.08;ctx.fillRect(x,y,1+(i%3),1+(i%3)}ctx.globalAlpha=1;
- // hero
  let hx=W*.44,hy=H*.78+Math.sin(run*3)*2;ctx.save();ctx.translate(hx,hy);ctx.fillStyle='#090c0b';ctx.beginPath();ctx.moveTo(-28,-20);ctx.lineTo(-50,42);ctx.lineTo(-12,55);ctx.lineTo(12,55);ctx.lineTo(50,42);ctx.lineTo(28,-20);ctx.fill();ctx.fillStyle='#151e1b';ctx.beginPath();ctx.moveTo(-22,-20);ctx.lineTo(0,-58);ctx.lineTo(22,-20);ctx.lineTo(12,12);ctx.lineTo(-12,12);ctx.fill();ctx.fillStyle='#080a09';ctx.beginPath();ctx.ellipse(0,-32,14,20,0,0,7);ctx.fill();ctx.strokeStyle='#b8a768';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(-4,-34);ctx.lineTo(-9,-34);ctx.moveTo(4,-34);ctx.lineTo(9,-34);ctx.stroke();ctx.restore();
- // weapon glow
  ctx.strokeStyle='#c7b978';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(hx+32,hy-4);ctx.lineTo(hx+82,hy-62);ctx.stroke();
- // enemy
  let ex=W*.58,ey=H*.69+Math.sin(run*2)*4;ctx.save();ctx.translate(ex,ey);ctx.strokeStyle='#5d5146';ctx.lineWidth=7;ctx.beginPath();ctx.moveTo(-30,-2);ctx.lineTo(-16,-42);ctx.lineTo(12,-48);ctx.lineTo(32,-10);ctx.stroke();ctx.fillStyle='#171818';ctx.beginPath();ctx.ellipse(0,0,30,18,0,0,7);ctx.fill();ctx.fillStyle='#b04b3e';ctx.fillRect(-6,-8,5,3);ctx.fillRect(6,-8,5,3);ctx.restore();
- // slash
- if(Math.sin(run*20)>0.97){ctx.strokeStyle='#bfcfca';ctx.lineWidth=3;ctx.beginPath();ctx.arc(hx+20,hy-20,55,-1,1);ctx.stroke()}
- document.getElementById('essence').textContent=Math.floor(essence).toLocaleString();document.getElementById('distance').textContent=distance.toFixed(1)+' km';document.getElementById('kills').textContent=kills;document.getElementById('enemyHp').style.width=enemyHp+'%';document.getElementById('progress').style.width=(32+(distance%10)*5)+'%';
+ if(performance.now()<slashUntil){ctx.strokeStyle='#d9ebdf';ctx.lineWidth=3;ctx.beginPath();ctx.arc(hx+20,hy-20,55,-1,1);ctx.stroke()}
+ document.getElementById('essence').textContent=Math.floor(essence).toLocaleString();document.getElementById('distance').textContent=distance.toFixed(1)+' km';document.getElementById('kills').textContent=kills;document.getElementById('enemyHp').style.width=Math.max(0,enemyHp/enemyMax*100)+'%';document.getElementById('progress').style.width=(32+(distance%10)*5)+'%';
  requestAnimationFrame(draw)}requestAnimationFrame(draw);
-document.getElementById('pause').onclick=()=>{paused=!paused;document.getElementById('stage').classList.toggle('paused',paused)};
-document.querySelectorAll('.skill').forEach((b,i)=>b.onclick=()=>{enemyHp=Math.max(0,enemyHp-(i+1)*7);document.getElementById('battleText').textContent=['Gale Cut unleashed','Raven Hex spreads','Starfall descends'][i];});
-document.querySelectorAll('.upgrade-row button').forEach(b=>b.onclick=()=>{let c=+b.dataset.cost;if(essence>=c){essence-=c;b.textContent='UPGRADED';b.disabled=true}});
+document.getElementById('pause').onclick=()=>{paused=!paused;document.getElementById('stage').classList.toggle('paused',paused);document.getElementById('pause').textContent=paused?'▶':'Ⅱ'};
+document.querySelectorAll('.skill').forEach((b,i)=>b.onclick=()=>{if(paused||cooldownLeft[i]>0)return;let damage=[10,16,28][i]*(1+blade*.18);enemyHp=Math.max(0,enemyHp-damage);cooldownLeft[i]=cooldowns[i];slashUntil=performance.now()+350;document.getElementById('battleText').textContent=['Gale Cut unleashed','Raven Hex spreads','Starfall descends'][i];if(enemyHp<=0)defeat();});
+setInterval(()=>document.querySelectorAll('.skill').forEach((b,i)=>{b.style.opacity=cooldownLeft[i]>0?'0.55':'1';b.title=cooldownLeft[i]>0?'Ready in '+cooldownLeft[i].toFixed(1)+'s':'Ready'}),100);
+document.querySelectorAll('.upgrade-row button').forEach((b,i)=>b.onclick=()=>{let cost=i?180*Math.pow(2,ward):320*Math.pow(2,blade);if(essence>=cost){essence-=cost;if(i===0){blade++;b.previousElementSibling.innerHTML='Thornwake <b>+'+(blade+3)+'</b>'}else{ward++;b.previousElementSibling.innerHTML='Gale ward <b>+'+(ward+2)+'</b>'}let next=i?180*Math.pow(2,ward):320*Math.pow(2,blade);b.textContent=Math.round(next)+' ◈';persist();log('Forge complete',i?'Gale ward strengthened':'Thornwake strengthened')}});
+document.querySelector('.xp i').style.width=xp+'%';document.getElementByById('level').textContent='LV. '+level;document.getElementById('enemyName').textContent=enemyNames[enemyIndex];
 setInterval(()=>{if(paused)return;let a=['Ash Hound struck for 18','Gale ward endures','A cold wind carries 42 essence','Thornwake cuts through the dark'];let lines=[document.getElementById('log1'),document.getElementById('log2'),document.getElementById('log3')];lines[2].innerHTML=lines[1].innerHTML;lines[1].innerHTML='<b>'+a[Math.floor(Math.random()*a.length)]+'</b>'},2500);
+addEventListener('keydown',e=>{let i=['1','2','3'].indexOf(e.key);if(i>=0)document.querySelectorAll('.skill')[i].click();if(e.key===' ')document.getElementById('pause').click()});
 </script>
 </body>
 </html>
